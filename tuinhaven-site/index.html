@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Tuinhaven</title>
+<meta name="claude:search" content="Clubavond in de schuur: deuren die opengaan, eigen nummer, lichtshow, fotomuur en aftermovie op de maat.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Jost:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--a:#ffb347;--b:#ff5e62;--t:#fff6ea}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0d070c;color:var(--t);font:300 16px Jost,Futura,system-ui,sans-serif}
+#scene{position:fixed;inset:0;width:100%;height:100%}
+.neon{font:400 clamp(2.6rem,12vw,7rem)/1.15 Monoton,Didot,serif;margin:0;color:var(--t);text-align:center;text-shadow:0 0 6px var(--a),0 0 22px var(--a),0 0 55px var(--b)}
+#top{position:fixed;top:12vh;left:0;right:0;pointer-events:none}
+#top p{text-align:center;letter-spacing:.6em;text-transform:uppercase;font-size:.7rem;margin:6px 0 0 .6em}
+button,.knop{font:500 .95rem Jost,system-ui,sans-serif;color:var(--t);background:#ffffff14;border:1px solid #ffffff30;border-radius:99px;padding:10px 18px;cursor:pointer;display:inline-block}
+button.vol,.knop.vol{background:linear-gradient(100deg,var(--a),var(--b));border:0;color:#1b0a0a}
+button:disabled{opacity:.35}button[aria-pressed=true]{border-color:var(--a);box-shadow:0 0 14px var(--a),inset 0 0 8px var(--a)}
+#geluid{position:fixed;top:12px;right:12px;z-index:4}
+#dok{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;display:flex;gap:4px;padding:7px;border-radius:99px;background:#160b1299;backdrop-filter:blur(16px);border:1px solid #ffffff26}
+#dok button{border:0;background:none;padding:10px 13px;white-space:nowrap}#dok button[aria-pressed=true]{box-shadow:none;background:#ffffff1f}#dok .vol{background:linear-gradient(100deg,var(--a),var(--b));color:#1b0a0a}
+.blad{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(680px,calc(100% - 20px));max-height:calc(100% - 150px);overflow:auto;padding:20px;border-radius:26px;background:#160b12b8;backdrop-filter:blur(20px);border:1px solid #ffffff26;text-align:center;animation:op .35s ease}
+@keyframes op{from{opacity:0;translate:0 30px}}
+h2{font:400 1.7rem Monoton,Didot,serif;margin:0 0 12px;text-shadow:0 0 14px var(--b)}
+.rij{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0;align-items:center}
+#muur{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.vak{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;padding:0;border:0;background:#000}
+.vak img,.vak video{width:100%;height:100%;object-fit:cover;pointer-events:none;display:block}
+.vak i{position:absolute;right:8px;bottom:4px;font-style:normal;text-shadow:0 1px 4px #000}
+#doek,#uit{width:100%;border-radius:14px;background:#000}
+#kijk{position:fixed;inset:0;z-index:6;background:#08040797;backdrop-filter:blur(24px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}
+#kijk img,#kijk video{max-width:100%;max-height:76vh;border-radius:18px;box-shadow:0 0 50px var(--b);animation:op .5s}
+#deur{position:fixed;inset:0;z-index:10;cursor:pointer;border:0;padding:0;background:none;border-radius:0;width:100%}
+#deur i{position:absolute;top:0;bottom:0;width:50.3%;transition:transform 1.5s cubic-bezier(.7,0,.2,1);
+ background:linear-gradient(#0007,#0000 30% 70%,#0009),repeating-linear-gradient(90deg,#3a2117 0 46px,#190d09 46px 49px,#31190f 49px 92px,#190d09 92px 95px)}
+#deur i:first-child{left:0;box-shadow:inset -3px 0 #000}#deur i:nth-child(2){right:0}
+#deur.open{pointer-events:none}#deur.open i:first-child{transform:translateX(-102%)}#deur.open i:nth-child(2){transform:translateX(102%)}
+#deur div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:28px;transition:opacity .5s}#deur.open div{opacity:0}
+#deur b{padding:12px 26px;border-radius:99px;border:1px solid var(--a);box-shadow:0 0 20px var(--a);font-weight:500}
+.verberg{position:absolute;opacity:0;width:1px;height:1px}.verberg:focus-visible+label{outline:3px solid var(--a)}
+#qr{display:inline-block;background:#fff;padding:12px;border-radius:14px}
+body.scherm #dok,body.scherm #geluid{display:none}body.scherm #top{top:2vh}body.scherm #top .neon{font-size:3rem}
+[hidden]{display:none!important}
+@media (max-width:420px){#dok button{padding:9px 9px;font-size:.85rem}}
+</style></head><body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="top"><h1 class="neon">Tuinhaven</h1><p id="regel">De schuur is open</p></div>
+<button id="geluid" aria-pressed="false">♪ Muziek</button>
+
+<section class="blad" id="p-muur" hidden><h2>De muur</h2>
+<div class="rij"><button data-f="alles" aria-pressed="true">Alles</button><button data-f="fav" aria-pressed="false">♥ Favorieten</button><button data-f="video" aria-pressed="false">Video's</button><button id="tv" class="vol">Groot scherm</button></div>
+<p id="leeg">Nog niks. Zet de eerste foto erop.</p><div id="muur"></div></section>
+
+<section class="blad" id="p-bij" hidden><h2>Erbij</h2><p>Foto's en video's van vanavond.</p>
+<input type="file" id="kies" class="verberg" multiple accept="image/*,video/*"><label class="knop vol" for="kies">Kies uit je telefoon</label>
+<p id="uitleg"></p><p id="status" role="status"></p></section>
+
+<section class="blad" id="p-film" hidden><h2>Aftermovie</h2><p>Geknipt op de maat van ons nummer.</p>
+<div class="rij">Tempo <button data-t="4">Snel</button><button data-t="8">Normaal</button><button data-t="12">Rustig</button></div>
+<div class="rij">Met <button data-w="alles">Alles</button><button data-w="fav">Alleen ♥</button></div>
+<button id="maak" class="vol">Maak de film</button><p id="filmstatus" role="status"></p>
+<canvas id="doek" width="1280" height="720" hidden></canvas><video id="uit" controls playsinline hidden></video>
+<p><button id="bewaar" hidden>Download de film</button></p></section>
+
+<section class="blad" id="p-licht" hidden><h2>Licht</h2>
+<div class="rij" id="kleuren"></div>
+<div class="rij"><button data-m="rustig">Rustig</button><button data-m="club">Club</button></div>
+<div class="rij"><button data-s="stralen">Lichtstralen</button><button data-s="publiek">Publiek</button><button data-s="slingers">Lampjes</button></div></section>
+
+<section class="blad" id="p-delen" hidden><h2>Delen</h2><p id="deeluitleg"></p><div id="qr"></div><p id="adres"></p><button id="poster" class="vol" hidden>Download de poster</button></section>
+
+<nav id="dok"><button data-p="muur">Muur</button><button data-p="film">Film</button><button data-p="bij" class="vol">+ Foto</button><button data-p="licht">Licht</button><button data-p="delen">Delen</button></nav>
+<div id="kijk" hidden role="dialog" aria-label="Foto"><div id="groot"></div><div class="rij"><button id="vorige">‹</button><button id="hart">♡</button><button id="pak">Download</button><button id="wis">Verwijder</button><button id="dicht">Sluit</button><button id="volgende">›</button></div></div>
+<button id="deur" aria-label="Kom binnen"><i></i><i></i><div><span class="neon">Tuinhaven</span><b>Tik om binnen te komen</b></div></button>
+<audio id="muziek" src="nummer.mp3" loop preload="auto" playsinline></audio>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* Vul deze twee in om foto's voor iedereen te delen (Supabase, openbare bucket "tuinhaven"). */
+const CONFIG={url:'',sleutel:''};
+const GEDEELD=!!(CONFIG.url&&CONFIG.sleutel), BUCKET='tuinhaven', BPM=132;
+const $=id=>document.getElementById(id), alle=s=>document.querySelectorAll(s), status=t=>$('status').textContent=t;
+const onthoud=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('th-'+k));localStorage.setItem('th-'+k,JSON.stringify(v))}catch{return null}};
+
+/* ---- muziek ---- */
+const lied=$('muziek');let ac=null,analyser=null,bron=null,freq=new Uint8Array(64),klaarBlob=null;
+if(location.protocol!=='file:')fetch('nummer.mp3').then(r=>r.ok?r.blob():null).then(b=>{if(b&&lied.paused)lied.src=URL.createObjectURL(b)}).catch(()=>{});
+function koppel(){if(ac||location.protocol==='file:')return;ac=new AudioContext();bron=ac.createMediaElementSource(lied);analyser=ac.createAnalyser();analyser.fftSize=128;bron.connect(analyser);analyser.connect(ac.destination)}
+async function muziek(aan){try{if(aan){koppel();if(ac)await ac.resume();await lied.play()}else lied.pause()}catch{}$('geluid').setAttribute('aria-pressed',!lied.paused)}
+$('geluid').onclick=()=>muziek(lied.paused);
+$('deur').onclick=()=>{muziek(true);$('deur').classList.add('open');setTimeout(()=>$('deur').hidden=true,1600)};
+
+/* ---- de schuur: licht, lampjes, publiek ---- */
+const KLEUR={Amber:['#ffb347','#ff5e62'],Roze:['#ff7ac8','#c04cff'],Rood:['#ff6a4d','#d3123c'],Groen:['#c8ff6a','#14c27a'],Paars:['#d79bff','#7b2cff']};
+let licht={kleur:'Amber',m:'club',stralen:true,publiek:true,slingers:true,...onthoud('licht')};
+const s=$('scene'),g=s.getContext('2d');let W,H;
+const maat=()=>{const d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;s.width=W*d;s.height=H*d;g.setTransform(d,0,0,d,0,0)};addEventListener('resize',maat);maat();
+const mensen=Array.from({length:34},(_,i)=>({x:(i*.618)%1,r:.55+(i*.37)%.5,f:i*1.7,arm:i%4===0,rij:i%2}));
+const stil=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function scene(t){
+  t=stil?0:t/1000;const [a,b]=KLEUR[licht.kleur];if(analyser)analyser.getByteFrequencyData(freq);
+  const speelt=!lied.paused,bas=speelt?(analyser?(freq[1]+freq[2]+freq[3])/765:.6):.15,fase=speelt?(lied.currentTime*BPM/60)%1:0,klap=speelt&&!stil?Math.pow(1-fase,3):0,club=licht.m==='club';
+  g.globalCompositeOperation='source-over';const lucht=g.createLinearGradient(0,0,0,H);lucht.addColorStop(0,'#0b0610');lucht.addColorStop(1,'#1d0b12');g.fillStyle=lucht;g.fillRect(0,0,W,H);
+  g.globalCompositeOperation='lighter';
+  const gloed=g.createRadialGradient(W/2,H*.82,0,W/2,H*.82,Math.max(W,H)*.6);gloed.addColorStop(0,b);gloed.addColorStop(1,'#000');g.globalAlpha=.18+bas*.25+(club?klap*.12:0);g.fillStyle=gloed;g.fillRect(0,0,W,H);
+  if(licht.stralen)for(let i=0;i<7;i++){const x=W*(i+.5)/7,h=Math.sin(t*(club?.9:.25)+i*1.3)*.55,l=H*1.15,br=W*.06+20;
+    const v=g.createLinearGradient(x,0,x+Math.sin(h)*l,Math.cos(h)*l);v.addColorStop(0,i%2?a:b);v.addColorStop(1,'#000');
+    g.globalAlpha=.1+bas*.16;g.fillStyle=v;g.beginPath();g.moveTo(x,-10);g.lineTo(x+Math.sin(h)*l-br,Math.cos(h)*l);g.lineTo(x+Math.sin(h)*l+br,Math.cos(h)*l);g.fill()}
+  if(licht.slingers)for(let rij=0;rij<2;rij++){const y0=18+rij*34,zak=36+rij*22,n=Math.ceil(W/46);
+    g.globalAlpha=.35;g.strokeStyle='#a98';g.lineWidth=1;g.beginPath();g.moveTo(0,y0);g.quadraticCurveTo(W/2,y0+zak*2,W,y0);g.stroke();
+    for(let i=0;i<=n;i++){const p=i/n,x=p*W,y=y0+4*zak*p*(1-p)+5,f=.55+.45*Math.sin(t*2+i*2+rij);
+      g.fillStyle=a;g.globalAlpha=.14*f+klap*.08;g.beginPath();g.arc(x,y,13,0,7);g.fill();g.globalAlpha=.9;g.fillStyle='#fff1d0';g.beginPath();g.arc(x,y,2.6,0,7);g.fill()}}
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  if(licht.publiek)for(const rij of [0,1])for(const m of mensen){if(m.rij!==rij)continue;
+    const r=(rij?26:19)*m.r+Math.min(W,900)/90,spring=klap*(club?14:4)*m.r,x=m.x*W+Math.sin(t*1.3+m.f)*4,y=H-(rij?52:100)-r*1.2-spring;
+    g.fillStyle=rij?'#070307':'#160912';g.beginPath();g.arc(x,y,r*.62,0,7);g.fill();g.beginPath();g.ellipse(x,y+r*2.1,r*1.15,r*1.6,0,0,7);g.fill();g.fillRect(x-r*1.15,y+r*2.1,r*2.3,H);
+    if(m.arm){g.strokeStyle=g.fillStyle;g.lineWidth=r*.34;g.lineCap='round';g.beginPath();g.moveTo(x+r*.8,y+r*1.3);g.lineTo(x+r*1.5+Math.sin(t*2+m.f)*5,y-r*.9-spring);g.stroke()}}
+  requestAnimationFrame(scene);
+}
+function zetLicht(){const [a,b]=KLEUR[licht.kleur];document.documentElement.style.setProperty('--a',a);document.documentElement.style.setProperty('--b',b);
+  alle('#kleuren button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===licht.kleur));alle('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===licht.m));
+  alle('[data-s]').forEach(x=>x.setAttribute('aria-pressed',licht[x.dataset.s]));onthoud('licht',licht)}
+for(const k in KLEUR){const x=document.createElement('button');x.textContent=k;x.onclick=()=>{licht.kleur=k;zetLicht()};$('kleuren').append(x)}
+alle('[data-m]').forEach(x=>x.onclick=()=>{licht.m=x.dataset.m;zetLicht()});alle('[data-s]').forEach(x=>x.onclick=()=>{licht[x.dataset.s]=!licht[x.dataset.s];zetLicht()});
+zetLicht();requestAnimationFrame(scene);
+
+/* ---- tabbladen ---- */
+let open=null;
+function blad(p){open=open===p?null:p;for(const x of ['muur','bij','film','licht','delen'])$('p-'+x).hidden=x!==open;
+  alle('#dok button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===open));$('top').hidden=!!open}
+alle('#dok button').forEach(b=>b.onclick=()=>blad(b.dataset.p));
+
+/* ---- opslag: gedeeld (Supabase) of alleen hier ---- */
+let db=null,items=[],filter='alles',film=null,bezig=false;
+const vraag=r=>new Promise((ok,nee)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>nee(r.error)});
+const opslag=m=>db.transaction('m',m).objectStore('m');
+const kop=()=>({apikey:CONFIG.sleutel,Authorization:'Bearer '+CONFIG.sleutel});
+const soort=n=>/\.(mp4|mov|m4v|webm)$/i.test(n);
+async function laad(){
+  if(GEDEELD){
+    const r=await fetch(CONFIG.url+'/storage/v1/object/list/'+BUCKET,{method:'POST',headers:{...kop(),'Content-Type':'application/json'},body:JSON.stringify({prefix:'',limit:1000,sortBy:{column:'name',order:'asc'}})});
+    if(!r.ok)throw Error(r.status);
+    items=(await r.json()).filter(x=>x.id).map(x=>({id:x.name,video:soort(x.name),url:CONFIG.url+'/storage/v1/object/public/'+BUCKET+'/'+encodeURIComponent(x.name)}));
+  }else{
+    const r=indexedDB.open('schuur',1);r.onupgradeneeded=()=>r.result.createObjectStore('m',{keyPath:'id'});db=await vraag(r);
+    items=(await vraag(opslag('readonly').getAll())).map(x=>({...x,url:URL.createObjectURL(x.blob)}));
+  }
+}
+const haal=async it=>it.blob||(await fetch(it.url)).blob();
+async function verklein(f){
+  const b=await createImageBitmap(f),s=Math.min(1,1920/Math.max(b.width,b.height)),c=document.createElement('canvas');
+  c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();
+  return new Promise(ok=>c.toBlob(ok,'image/jpeg',.85));
+}
+$('kies').onchange=async e=>{
+  let mis=0,goed=0;const lijst=[...e.target.files];
+  for(const f of lijst){
+    status('Bezig: '+(goed+mis+1)+' van '+lijst.length);
+    try{
+      const video=f.type.startsWith('video/');
+      if(video&&f.size>50e6)throw Error('te groot');
+      const blob=video?f:await verklein(f),ext=video?(f.name.split('.').pop()||'mp4').toLowerCase():'jpg';
+      const id=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+      if(GEDEELD){const r=await fetch(CONFIG.url+'/storage/v1/object/'+BUCKET+'/'+id,{method:'POST',headers:{...kop(),'Content-Type':blob.type||'video/mp4'},body:blob});if(!r.ok)throw Error(r.status)}
+      else{const it={id,video,blob};if(db)await vraag(opslag('readwrite').put(it));items.push({...it,url:URL.createObjectURL(blob)})}
+      goed++;
+    }catch{mis++}
+  }
+  e.target.value='';if(GEDEELD)await laad().catch(()=>{});
+  teken();status(goed+' toegevoegd'+(mis?', '+mis+' niet gelukt (video boven 50 MB of onleesbaar bestand)':'')+'.');
+};
+
+
+/* ---- de muur ---- */
+let favs=new Set(onthoud('fav')||[]),nu=0,dia=null;
+const zicht=()=>[...items].reverse().filter(x=>filter==='alles'||(filter==='video'?x.video:favs.has(x.id)));
+function media(it,klein){const el=document.createElement(it.video?'video':'img');el.src=it.video&&klein?it.url+'#t=0.1':it.url;
+  if(it.video){el.playsInline=true;el.preload='metadata';el.muted=true;if(!klein){el.autoplay=true;el.loop=true;el.controls=true}}else{el.alt='Moment uit Tuinhaven';el.loading='lazy'}return el}
+function teken(){$('muur').textContent='';const l=zicht();
+  l.forEach((it,i)=>{const k=document.createElement('button');k.className='vak';const m=document.createElement('i');m.textContent=(it.video?'▶ ':'')+(favs.has(it.id)?'♥':'');k.append(media(it,true),m);k.onclick=()=>toon(i);$('muur').append(k)});
+  $('leeg').hidden=!!l.length;$('regel').textContent=items.length?items.length+' momenten op de muur':'De schuur is open'}
+function toon(i){const l=zicht();if(!l.length)return sluit();nu=(i+l.length)%l.length;$('groot').textContent='';$('groot').append(media(l[nu]));$('kijk').hidden=false;
+  $('hart').textContent=favs.has(l[nu].id)?'♥':'♡';$('wis').hidden=GEDEELD;$('wis').textContent='Verwijder'}
+function sluit(){clearInterval(dia);dia=null;$('kijk').hidden=true;$('groot').textContent='';document.body.classList.remove('scherm')}
+alle('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;alle('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));teken()});
+$('dicht').onclick=sluit;$('vorige').onclick=()=>toon(nu-1);$('volgende').onclick=()=>toon(nu+1);
+$('hart').onclick=()=>{const id=zicht()[nu].id;favs.has(id)?favs.delete(id):favs.add(id);onthoud('fav',[...favs]);teken();toon(nu)};
+$('wis').onclick=async()=>{if($('wis').textContent==='Verwijder'){$('wis').textContent='Zeker weten?';return}const it=zicht()[nu];if(db)await vraag(opslag('readwrite').delete(it.id));items=items.filter(x=>x!==it);
+  film=null;$('uit').hidden=$('bewaar').hidden=true;$('uit').removeAttribute('src');teken();toon(nu)};
+async function bewaarBestand(data,filename){try{const dl=await window.claude?.use('downloads');if(dl)await dl.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}}catch{}}
+$('pak').onclick=async()=>{const it=zicht()[nu];bewaarBestand(await haal(it),'tuinhaven-'+(it.id.includes('.')?it.id:it.id+(it.video?'.mp4':'.jpg')))};
+$('tv').onclick=()=>{if(!zicht().length)return;muziek(true);document.body.classList.add('scherm');toon(0);clearInterval(dia);dia=setInterval(()=>toon(nu+1),8*60000/BPM)};
+addEventListener('keydown',e=>{if($('kijk').hidden)return;if(e.key==='Escape')sluit();if(e.key==='ArrowLeft')toon(nu-1);if(e.key==='ArrowRight')toon(nu+1)});
+
+/* ---- aftermovie op de maat ---- */
+let tempo=8,welke='alles';
+const keuze=(sel,veld,zet)=>{const teken_=v=>alle(sel).forEach(x=>x.setAttribute('aria-pressed',x.dataset[veld]==v));alle(sel).forEach(x=>x.onclick=()=>{zet(x.dataset[veld]);teken_(x.dataset[veld])});return teken_};
+keuze('[data-t]','t',v=>tempo=+v)(tempo);keuze('[data-w]','w',v=>welke=v)(welke);
+const wacht=(el,n)=>new Promise((ok,nee)=>{const t=setTimeout(nee,10000);el.addEventListener(n,()=>{clearTimeout(t);ok()},{once:true});el.addEventListener('error',()=>{clearTimeout(t);nee()},{once:true})});
+const speel=(sec,f,klaar)=>new Promise(ok=>{const t0=performance.now(),i=setInterval(()=>{const p=(performance.now()-t0)/1000/sec;f(Math.min(p,1));if(p>=1||klaar&&klaar()){clearInterval(i);ok()}},33)});
+function beeld(c,br,b,h,p){const vul=Math.max(1280/b,720/h),pas=Math.min(1280/b,720/h)*(1+p*.06);c.fillStyle='#000';c.fillRect(0,0,1280,720);
+  c.globalAlpha=.3;c.drawImage(br,(1280-b*vul)/2,(720-h*vul)/2,b*vul,h*vul);c.globalAlpha=1;c.drawImage(br,(1280-b*pas)/2,(720-h*pas)/2,b*pas,h*pas);
+  if(p<.12){c.globalAlpha=1-p/.12;c.fillStyle=KLEUR[licht.kleur][0];c.globalAlpha*=.5;c.fillRect(0,0,1280,720);c.globalAlpha=1}}
+function titel(c,tekst){c.fillStyle='#0d070c';c.fillRect(0,0,1280,720);c.textAlign='center';c.font='120px Monoton, Didot, serif';c.shadowColor=KLEUR[licht.kleur][1];c.shadowBlur=40;c.fillStyle='#fff6ea';c.fillText(tekst,640,400);c.shadowBlur=0}
+$('maak').onclick=async()=>{
+  const lijst=items.filter(x=>welke==='alles'||favs.has(x.id));
+  if(!lijst.length){$('filmstatus').textContent=welke==='fav'?'Geef eerst een paar foto\u2019s een hartje.':'Zet eerst foto\u2019s op de muur.';return}
+  if(!window.MediaRecorder||!$('doek').captureStream){$('filmstatus').textContent='Deze browser kan geen film maken. Probeer Chrome of een laptop.';return}
+  bezig=true;$('maak').disabled=true;$('uit').hidden=$('bewaar').hidden=true;$('doek').hidden=false;
+  const c=$('doek').getContext('2d');let dest,over=0;const tmp=[];
+  try{
+    koppel();if(ac)await ac.resume();lied.pause();lied.currentTime=0;
+    const stroom=$('doek').captureStream(30);
+    if(bron){dest=ac.createMediaStreamDestination();bron.connect(dest);stroom.addTrack(dest.stream.getAudioTracks()[0])}
+    const type=['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+    const delen=[],rec=new MediaRecorder(stroom,type?{mimeType:type,videoBitsPerSecond:5e6}:{});
+    rec.ondataavailable=e=>e.data.size&&delen.push(e.data);const stop=new Promise(ok=>rec.onstop=ok);titel(c,'TUINHAVEN');rec.start(1000);await muziek(true);
+    const tel=60/BPM;await speel(8*tel,()=>titel(c,'TUINHAVEN'));
+    let n=0;for(const it of lijst){$('filmstatus').textContent='Bezig: '+(++n)+' van '+lijst.length+'. Houd dit scherm open.';
+      try{const blob=await haal(it);
+        if(it.video){const v=document.createElement('video'),u=URL.createObjectURL(blob);tmp.push(u);v.muted=true;v.playsInline=true;const gl=wacht(v,'loadeddata');v.src=u;await gl;await v.play();
+          await speel(Math.max(tempo,8)*tel,()=>beeld(c,v,v.videoWidth,v.videoHeight,.5),()=>v.ended);v.pause()}
+        else{const b=await createImageBitmap(blob);await speel(tempo*tel,p=>beeld(c,b,b.width,b.height,p));b.close()}
+      }catch{over++}}
+    await speel(4*tel,()=>titel(c,'TOT SNEL'));rec.stop();await stop;film=new Blob(delen,{type:rec.mimeType});
+    $('uit').src=URL.createObjectURL(film);$('uit').hidden=false;$('bewaar').hidden=false;$('filmstatus').textContent='Klaar.'+(over?' '+over+' overgeslagen.':'');
+  }catch{$('filmstatus').textContent='Film maken mislukt. Probeer een andere browser.'}
+  finally{muziek(false);if(dest)bron.disconnect(dest);tmp.forEach(URL.revokeObjectURL);$('doek').hidden=true;bezig=false;$('maak').disabled=false}
+};
+$('bewaar').onclick=()=>bewaarBestand(film,'tuinhaven-aftermovie.'+(film.type.includes('mp4')?'mp4':'webm'));
+
+/* ---- delen: QR en poster ---- */
+const openbaar=location.protocol==='https:'&&!/claude/.test(location.hostname),adres=location.href.split('#')[0];
+$('deeluitleg').textContent=openbaar?'Scan met je camera en je staat binnen.':'Dit is de voorbeeldversie. De QR-code verschijnt zodra de site op je eigen adres online staat.';
+$('qr').hidden=!openbaar;
+if(openbaar&&window.QRCode){new QRCode($('qr'),{text:adres,width:600,height:600});$('qr').querySelectorAll('canvas,img').forEach(e=>e.style.width='200px');$('adres').textContent=adres;$('poster').hidden=false}
+$('poster').onclick=async()=>{const c=document.createElement('canvas');c.width=1240;c.height=1754;const x=c.getContext('2d'),[a,b]=KLEUR[licht.kleur];
+  await document.fonts.load('150px Monoton').catch(()=>{});x.fillStyle='#0d070c';x.fillRect(0,0,1240,1754);x.textAlign='center';x.fillStyle='#fff6ea';x.shadowColor=a;x.shadowBlur=45;x.font='150px Monoton, serif';x.fillText('TUINHAVEN',620,330,1120);x.shadowColor=b;
+  x.fillRect(240,520,760,760);x.shadowBlur=0;x.drawImage($('qr').querySelector('canvas'),270,550,700,700);x.font='500 62px Jost, sans-serif';x.fillText('Scan. Kom binnen. Deel je foto\u2019s.',620,1440,1100);x.font='300 34px Jost, sans-serif';x.fillText(adres,620,1530,1100);
+  c.toBlob(bl=>bewaarBestand(bl,'tuinhaven-poster.png'))};
+
+/* ---- start ---- */
+$('uitleg').textContent=GEDEELD?'Iedereen met de link kan dit zien. Upload alleen wat de mensen erop goed vinden.':'Voorbeeld: alles blijft nu nog op dit apparaat.';
+laad().then(teken).catch(()=>{status('Laden mislukt.');teken()});
+if(GEDEELD)setInterval(()=>{if(!bezig&&$('kijk').hidden&&!document.hidden)laad().then(teken).catch(()=>{})},30000);
+</script></body></html>
